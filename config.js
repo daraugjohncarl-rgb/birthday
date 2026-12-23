@@ -11,7 +11,7 @@
 
 window.BIRTHDAY_CONFIG = {
   // ---- General & Recipient ----
-  RECIPIENT_NAME: "Crystal Dawn Bonales",
+  RECIPIENT_NAME: "Crystal Dawn Bonalos",
   SENDER_NAME: "Your Name",
   EDITION_LABEL: "BIRTHDAY EDITION",
   AGE_OR_CHAPTER: "No. 24",
@@ -26,7 +26,7 @@ window.BIRTHDAY_CONFIG = {
 
   // ---- Hero Portrait ----
   HERO_PHOTO: "assets/photo.jpg",
-  HERO_PHOTO_ALT: "Crystal Dawn Bonales birthday portrait",
+  HERO_PHOTO_ALT: "Crystal Dawn Bonalos birthday portrait",
   HERO_PHOTO_CAPTION: "ARCHIVE 01 — WINTER LIGHT",
   HERO_HEADLINE_TOP: "Happy Birthday,",
   HERO_TAGLINE:
@@ -36,9 +36,9 @@ window.BIRTHDAY_CONFIG = {
   LETTER_EYEBROW: "A NOTE FOR YOU",
   LETTER_GREETING: "My dearest Crystal,",
   LETTER_PARAGRAPHS: [
-    "Every year feels a little brighter simply because you are in it. I wanted to pause the rush for a moment and gather a few quiet reminders of how deeply loved and appreciated you are.",
-    "Thank you for the warmth you bring into ordinary rooms, the way you notice small details everyone else misses, and the effortless grace you carry through everything you do.",
-    "May this new year treat you gently, surprise you often, and give you every reason to feel proud of how far you have come. I am endlessly lucky to celebrate you today."
+    "Every year feels a little brighter simply because you are in it. I wanted to pause the rush for a moment and put down a few quiet things I usually keep to myself.",
+    "There are moments with you that stay with me longer than they probably should—the warmth you bring into ordinary rooms, the small details you notice, and the way talking to you can turn a heavy day around. I’ve never quite found the right timing to say all of that out loud, so consider this the safe version.",
+    "May this year treat you gently, surprise you often, and give you every reason to feel proud of how far you have come. Happy birthday—I’m really glad I get to know you."
   ],
   LETTER_CLOSING: "Always yours,",
   LETTER_POSTSCRIPT: "P.S. Don't forget to make a wish on the candle below.",

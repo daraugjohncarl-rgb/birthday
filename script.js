@@ -444,9 +444,14 @@
   /* ============================================================
      3. COVER OPEN / REPLAY & STARDUST BURST
      ============================================================ */
-  function openGiftCover() {
+  function openGiftCover(evt) {
     const cover = $("gift-cover");
     if (!cover) return;
+    const bx = evt && evt.clientX ? evt.clientX : window.innerWidth / 2;
+    const by = evt && evt.clientY ? evt.clientY : window.innerHeight / 2;
+    spawnInteractiveBurst(bx, by, "gold", 12);
+    spawnBalloonWave(5);
+    launchShootingStar();
     window.scrollTo({ top: 0, behavior: "instant" });
     cover.classList.add("is-open");
     document.body.classList.remove("is-locked");
@@ -569,8 +574,15 @@
       if (letterSection) {
         letterSection.hidden = false;
         letterSection.querySelectorAll(".reveal").forEach((el) => el.classList.add("is-visible"));
+        const stack = letterSection.querySelector(".letter-stack");
+        if (stack) {
+          stack.classList.remove("is-letter-animated");
+          void stack.offsetWidth;
+          stack.classList.add("is-letter-animated");
+        }
       }
       launchStardust(52);
+      spawnBalloonWave(3);
     });
 
     if (relight) {
@@ -579,13 +591,17 @@
         btn.setAttribute("aria-label", "Blow out birthday candle");
         if (instruction) instruction.hidden = false;
         if (msg) msg.hidden = true;
-        if (letterSection) letterSection.hidden = true;
+        if (letterSection) {
+          letterSection.hidden = true;
+          const stack = letterSection.querySelector(".letter-stack");
+          if (stack) stack.classList.remove("is-letter-animated");
+        }
       });
     }
   }
 
   /* ============================================================
-     4B. A LITTLE GIFT PHOTO REVEAL
+     4B. A LITTLE GIFT PHOTO REVEAL & CELEBRATION SEQUENCE
      ============================================================ */
   function setupLittleGift() {
     const btn = $("little-gift-btn");
@@ -594,21 +610,431 @@
     const rewrapBtn = $("rewrap-gift-btn");
     if (!btn || !boxWrap || !reveal) return;
 
-    btn.addEventListener("click", () => {
+    btn.addEventListener("click", (evt) => {
       boxWrap.hidden = true;
       reveal.hidden = false;
-      launchStardust(48);
-      triggerPhotoStitchPeek();
+      reveal.classList.remove("is-celebrating");
+      void reveal.offsetWidth;
+      reveal.classList.add("is-celebrating");
+
+      const rect = btn.getBoundingClientRect();
+      const cx = evt.clientX || rect.left + rect.width / 2;
+      const cy = evt.clientY || rect.top + rect.height / 2;
+      triggerBirthdayCelebration(cx, cy);
     });
 
     if (rewrapBtn) {
       rewrapBtn.addEventListener("click", () => {
         reveal.hidden = true;
+        reveal.classList.remove("is-celebrating");
         boxWrap.hidden = false;
         const photoPeek = $("stitch-photo-peek");
         if (photoPeek) photoPeek.classList.remove("is-peeking");
       });
     }
+
+    const birthdayNote = reveal.querySelector(".little-gift-note");
+    if (birthdayNote) {
+      birthdayNote.addEventListener("click", (evt) => {
+        const rect = birthdayNote.getBoundingClientRect();
+        const cx = evt.clientX || rect.left + rect.width / 2;
+        const cy = evt.clientY || rect.top + rect.height / 2;
+        spawnInteractiveBurst(cx, cy, "mixed", 10);
+        playMagicalChime();
+      });
+    }
+  }
+
+  function triggerBirthdayCelebration(x, y) {
+    // 1. Soft golden screen glow
+    const glow = $("celebration-glow");
+    if (glow) {
+      glow.classList.remove("is-active");
+      void glow.offsetWidth;
+      glow.classList.add("is-active");
+    }
+
+    // 2. Sparkle + heart burst & stardust
+    spawnInteractiveBurst(x, y, "gold", 14);
+    launchStardust(72);
+
+    // 3. Rising blue & champagne-gold balloons
+    spawnBalloonWave(window.innerWidth <= 640 ? 4 : 7);
+
+    // 4. Shooting stars across the night sky
+    launchShootingStar();
+    window.setTimeout(launchShootingStar, 900);
+
+    // 5. Stitch peeks behind the photo frame & balloon Stitch floats up
+    triggerPhotoStitchPeek();
+    window.setTimeout(() => launchBalloonStitch(true), 700);
+  }
+
+  /* ============================================================
+     4D. ULTIMATE ANIMATION ENGINE (BALLOONS, MAGIC CANVAS, BURSTS)
+     ============================================================ */
+  const shootingStars = [];
+
+  function launchShootingStar() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    shootingStars.push({
+      x: w * (0.15 + Math.random() * 0.65),
+      y: h * (0.04 + Math.random() * 0.25),
+      vx: (Math.random() > 0.5 ? 1 : -1) * (8 + Math.random() * 5),
+      vy: 3.5 + Math.random() * 3,
+      len: 70 + Math.random() * 55,
+      alpha: 1,
+      life: 0,
+      maxLife: 44 + Math.random() * 20
+    });
+  }
+
+  function setupMagicAtmosphere() {
+    const canvas = $("magic-canvas");
+    if (!canvas) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const ctx = canvas.getContext("2d");
+    const isMobile = window.innerWidth <= 640;
+    const particleCount = isMobile ? 26 : 54;
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let rafId = null;
+
+    const resize = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    window.addEventListener("resize", resize, { passive: true });
+
+    const particles = Array.from({ length: particleCount }, (_, i) => {
+      const kind = i % 5 === 0 ? "star" : i % 2 === 0 ? "gold" : "blue";
+      return {
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: kind === "star" ? 1.2 + Math.random() * 1.4 : 0.9 + Math.random() * 1.9,
+        vx: (Math.random() - 0.5) * 0.16,
+        vy: -(0.08 + Math.random() * 0.22),
+        phase: Math.random() * Math.PI * 2,
+        twinkle: 0.012 + Math.random() * 0.025,
+        kind
+      };
+    });
+
+    const step = () => {
+      if (document.hidden) {
+        rafId = null;
+        return;
+      }
+      ctx.clearRect(0, 0, width, height);
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.phase += p.twinkle;
+
+        if (p.y < -10) {
+          p.y = height + 10;
+          p.x = Math.random() * width;
+        }
+        if (p.x < -10) p.x = width + 10;
+        if (p.x > width + 10) p.x = -10;
+
+        const alpha = 0.22 + 0.55 * (0.5 + 0.5 * Math.sin(p.phase));
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        if (p.kind === "gold") {
+          ctx.fillStyle = "#f7dfa0";
+          ctx.shadowColor = "rgba(247, 223, 160, 0.7)";
+          ctx.shadowBlur = 6;
+        } else if (p.kind === "blue") {
+          ctx.fillStyle = "#8bc8ff";
+          ctx.shadowColor = "rgba(139, 200, 255, 0.65)";
+          ctx.shadowBlur = 7;
+        } else {
+          ctx.fillStyle = "#fff8e2";
+          ctx.shadowColor = "rgba(255, 244, 210, 0.9)";
+          ctx.shadowBlur = 8;
+        }
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Shooting stars
+      for (let i = shootingStars.length - 1; i >= 0; i--) {
+        const s = shootingStars[i];
+        s.x += s.vx;
+        s.y += s.vy;
+        s.life += 1;
+        s.alpha = Math.max(0, 1 - s.life / s.maxLife);
+
+        const tailX = s.x - s.vx * (s.len / 12);
+        const tailY = s.y - s.vy * (s.len / 12);
+        const grad = ctx.createLinearGradient(s.x, s.y, tailX, tailY);
+        grad.addColorStop(0, `rgba(255, 246, 216, ${s.alpha})`);
+        grad.addColorStop(0.5, `rgba(146, 206, 255, ${s.alpha * 0.55})`);
+        grad.addColorStop(1, "rgba(146, 206, 255, 0)");
+
+        ctx.save();
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 1.6;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(s.x, s.y);
+        ctx.lineTo(tailX, tailY);
+        ctx.stroke();
+        ctx.restore();
+
+        if (s.life >= s.maxLife) {
+          shootingStars.splice(i, 1);
+        }
+      }
+
+      rafId = requestAnimationFrame(step);
+    };
+
+    const startLoop = () => {
+      if (!rafId && !document.hidden) {
+        rafId = requestAnimationFrame(step);
+      }
+    };
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) startLoop();
+    });
+
+    startLoop();
+
+    // Occasional gentle ambient shooting star
+    window.setInterval(() => {
+      if (!document.hidden && Math.random() < 0.65) {
+        launchShootingStar();
+      }
+    }, isMobile ? 16000 : 11000);
+  }
+
+  let balloonSeq = 0;
+
+  function createBalloonElement(layerType = "bg") {
+    const isMobile = window.innerWidth <= 640;
+    const uid = `bln${++balloonSeq}`;
+    const styles = [
+      { c0: "#4b79c6", c1: "#1a3c78", c2: "#0a1a3a", knot: "#132c5c", op: 0.92 }, // midnight blue
+      { c0: "#79beff", c1: "#2d6cdf", c2: "#153d8c", knot: "#1c4da8", op: 0.9 },  // royal blue
+      { c0: "#a4d4ff", c1: "#4d8ee0", c2: "#1d4b94", knot: "#2a60b0", op: 0.92 }, // metallic blue
+      { c0: "rgba(194,230,255,0.65)", c1: "rgba(96,170,248,0.34)", c2: "rgba(38,88,168,0.45)", knot: "rgba(120,185,250,0.6)", op: 0.8 }, // glossy transparent blue
+      { c0: "#fff1c9", c1: "#d8b062", c2: "#8f6929", knot: "#a87e35", op: 0.9 }   // champagne gold accent
+    ];
+    // 80% blue shades, 20% champagne gold
+    const pick = Math.random() < 0.2 ? styles[4] : styles[Math.floor(Math.random() * 4)];
+
+    const wrap = document.createElement("div");
+    wrap.className = `b-balloon b-balloon--${layerType}`;
+
+    // Keep foreground balloons along outer left/right margins so they never block central text/photos
+    let leftPct;
+    if (layerType === "fg") {
+      leftPct = Math.random() < 0.5 ? 2 + Math.random() * 12 : 84 + Math.random() * 11;
+    } else {
+      leftPct = 4 + Math.random() * 90;
+    }
+
+    const size =
+      layerType === "fg"
+        ? isMobile
+          ? 34 + Math.random() * 16
+          : 44 + Math.random() * 24
+        : isMobile
+          ? 22 + Math.random() * 12
+          : 28 + Math.random() * 16;
+
+    const dur = layerType === "fg" ? 13 + Math.random() * 6 : 19 + Math.random() * 9;
+    const sway = 3.2 + Math.random() * 2.4;
+    const drift = (Math.random() - 0.5) * 46;
+    const op = layerType === "fg" ? pick.op * 0.84 : pick.op * 0.52;
+
+    wrap.style.setProperty("--bx", `${leftPct.toFixed(1)}%`);
+    wrap.style.setProperty("--bsize", `${size.toFixed(0)}px`);
+    wrap.style.setProperty("--bdur", `${dur.toFixed(1)}s`);
+    wrap.style.setProperty("--bsway", `${sway.toFixed(1)}s`);
+    wrap.style.setProperty("--bdrift", `${drift.toFixed(0)}px`);
+    wrap.style.setProperty("--bop", op.toFixed(2));
+
+    wrap.innerHTML = `
+      <span class="b-balloon-sway">
+        <svg viewBox="0 0 60 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="${uid}" cx="34%" cy="28%" r="72%">
+              <stop offset="0%" stop-color="${pick.c0}" />
+              <stop offset="56%" stop-color="${pick.c1}" />
+              <stop offset="100%" stop-color="${pick.c2}" />
+            </radialGradient>
+          </defs>
+          <path class="b-balloon-string" d="M30 67 Q25 84 32 98 Q36 108 29 120" stroke="rgba(218,234,252,0.45)" stroke-width="1.1" fill="none" />
+          <ellipse cx="30" cy="33" rx="23" ry="29" fill="url(#${uid})" />
+          <ellipse cx="21" cy="22" rx="5.5" ry="10.5" transform="rotate(-20 21 22)" fill="rgba(255,255,255,0.34)" />
+          <circle cx="17" cy="34" r="2.1" fill="rgba(255,255,255,0.28)" />
+          <polygon points="27,62 33,62 30,68" fill="${pick.knot}" />
+        </svg>
+      </span>
+    `;
+
+    return { el: wrap, dur };
+  }
+
+  function spawnBalloon(layerType = "bg") {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const bgLayer = $("balloon-layer-bg");
+    const fgLayer = $("balloon-layer-fg");
+    const target = layerType === "fg" ? fgLayer : bgLayer;
+    if (!target) return;
+
+    const maxTotal = window.innerWidth <= 640 ? 4 : 8;
+    const activeCount =
+      (bgLayer ? bgLayer.childElementCount : 0) + (fgLayer ? fgLayer.childElementCount : 0);
+    if (activeCount >= maxTotal) return;
+
+    const { el, dur } = createBalloonElement(layerType);
+    target.appendChild(el);
+    window.setTimeout(() => el.remove(), (dur + 0.6) * 1000);
+  }
+
+  function spawnBalloonWave(count = 4) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const bgLayer = $("balloon-layer-bg");
+    const fgLayer = $("balloon-layer-fg");
+    if (!bgLayer || !fgLayer) return;
+
+    for (let i = 0; i < count; i++) {
+      window.setTimeout(() => {
+        const layerType = i % 2 === 0 ? "fg" : "bg";
+        const { el, dur } = createBalloonElement(layerType);
+        (layerType === "fg" ? fgLayer : bgLayer).appendChild(el);
+        window.setTimeout(() => el.remove(), (dur + 0.6) * 1000);
+      }, i * 320);
+    }
+  }
+
+  function setupBalloonSystem() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const isMobile = window.innerWidth <= 640;
+
+    // Gentle initial balloons on the opening birthday screen
+    window.setTimeout(() => spawnBalloon("bg"), 1200);
+    window.setTimeout(() => spawnBalloon("fg"), 2400);
+    if (!isMobile) {
+      window.setTimeout(() => spawnBalloon("bg"), 3800);
+    }
+
+    // Ongoing ambient balloons at gentle intervals
+    window.setInterval(() => {
+      if (document.hidden) return;
+      spawnBalloon(Math.random() < 0.35 ? "fg" : "bg");
+    }, isMobile ? 5400 : 3600);
+  }
+
+  function launchBalloonStitch(forceRight = false) {
+    const flyer = $("stitch-balloon-flyer");
+    if (!flyer) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (flyer.classList.contains("is-flying")) return;
+
+    flyer.classList.toggle("is-right", forceRight || Math.random() < 0.45);
+    flyer.classList.remove("is-flying");
+    void flyer.offsetWidth;
+    flyer.classList.add("is-flying");
+    window.setTimeout(() => flyer.classList.remove("is-flying"), 14500);
+  }
+
+  function spawnInteractiveBurst(x, y, palette = "mixed", count = 7) {
+    const layer = $("click-burst-layer");
+    if (!layer) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const total = window.innerWidth <= 640 ? Math.max(3, Math.ceil(count * 0.6)) : count;
+    const pools = {
+      gold: [
+        { ch: "✦", cls: "is-gold" },
+        { ch: "♥", cls: "is-gold" },
+        { ch: "♥", cls: "is-blue" }
+      ],
+      mixed: [
+        { ch: "♥", cls: "is-blue" },
+        { ch: "♥", cls: "is-pink" },
+        { ch: "✦", cls: "is-gold" }
+      ]
+    };
+    const pool = pools[palette] || pools.mixed;
+
+    for (let i = 0; i < total; i++) {
+      const item = pool[i % pool.length];
+      const el = document.createElement("span");
+      el.className = `burst-particle ${item.cls}`;
+      el.textContent = item.ch;
+
+      const angle = (Math.PI * 2 * i) / total + (Math.random() - 0.5) * 0.5;
+      const dist = 28 + Math.random() * 46;
+      const dx = Math.cos(angle) * dist;
+      const dy = Math.sin(angle) * dist - 24;
+      const rot = (Math.random() - 0.5) * 44;
+      const dur = 0.85 + Math.random() * 0.55;
+      const size = 10 + Math.random() * 6;
+
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      el.style.fontSize = `${size.toFixed(1)}px`;
+      el.style.setProperty("--dx", `${dx.toFixed(1)}px`);
+      el.style.setProperty("--dy", `${dy.toFixed(1)}px`);
+      el.style.setProperty("--rot", `${rot.toFixed(1)}deg`);
+      el.style.setProperty("--dur", `${dur.toFixed(2)}s`);
+
+      layer.appendChild(el);
+      window.setTimeout(() => el.remove(), (dur + 0.2) * 1000);
+    }
+  }
+
+  function setupGlobalMicroInteractions() {
+    // Subtle heart/sparkle burst when clicking interactive buttons
+    document.addEventListener("click", (evt) => {
+      const btn = evt.target.closest(".btn-primary, .btn-ghost, .music-pill");
+      if (!btn) return;
+      const rect = btn.getBoundingClientRect();
+      const x = evt.clientX || rect.left + rect.width / 2;
+      const y = evt.clientY || rect.top + rect.height / 2;
+      spawnInteractiveBurst(x, y, "mixed", 5);
+    });
+
+    // Smooth cinematic section focus when using nav or hero links
+    document.querySelectorAll('.site-nav a[href^="#"], .hero-actions a[href^="#"]').forEach((link) => {
+      link.addEventListener("click", () => {
+        const id = link.getAttribute("href").slice(1);
+        const target = $(id);
+        if (!target) return;
+        target.classList.remove("is-section-focus");
+        void target.offsetWidth;
+        target.classList.add("is-section-focus");
+        window.setTimeout(() => target.classList.remove("is-section-focus"), 800);
+      });
+    });
+
+    // Occasional surprise floating balloon Stitch
+    window.setInterval(() => {
+      if (!document.hidden && !$("gift-cover")?.classList.contains("is-open")) return;
+      if (!document.hidden && Math.random() < 0.45) {
+        launchBalloonStitch(false);
+      }
+    }, 34000);
   }
 
   /* ============================================================
@@ -935,11 +1361,93 @@
 
     btn.addEventListener("click", () => {
       if (state.audioPlaying) {
+        state.userPausedMusic = true;
         stopMusic();
       } else {
+        state.userPausedMusic = false;
         startMusic(audio);
       }
     });
+
+    if (state.config.AUTO_PLAY_ON_OPEN !== false) {
+      tryAutoplayOnLoad(audio);
+    }
+  }
+
+  function armFirstInteractionAudio(audio) {
+    if (state.audioUnlockArmed) return;
+    state.audioUnlockArmed = true;
+
+    const unlockEvents = ["pointerdown", "touchstart", "click", "keydown"];
+    const onFirstInteraction = () => {
+      unlockEvents.forEach((evt) =>
+        window.removeEventListener(evt, onFirstInteraction, true)
+      );
+      state.audioUnlockArmed = false;
+      if (!state.audioPlaying && !state.userPausedMusic) {
+        startMusic(audio);
+      }
+    };
+
+    unlockEvents.forEach((evt) =>
+      window.addEventListener(evt, onFirstInteraction, { capture: true, passive: true })
+    );
+  }
+
+  function tryAutoplayOnLoad(audio) {
+    const customSrc = String(state.config.MUSIC_SRC || "").trim();
+
+    if (customSrc && audio) {
+      state.usingCustomAudio = true;
+      if (audio.dataset.loadedSrc !== customSrc) {
+        audio.src = customSrc;
+        audio.dataset.loadedSrc = customSrc;
+      }
+      audio.volume = 0.55;
+      audio
+        .play()
+        .then(() => {
+          state.audioPlaying = true;
+          $("header-music-btn")?.setAttribute("aria-pressed", "true");
+          const label = $("music-status-label");
+          if (label) label.textContent = "Playing";
+        })
+        .catch(() => {
+          state.usingCustomAudio = false;
+          tryAutoplayMusicBox(audio);
+        });
+      return;
+    }
+
+    tryAutoplayMusicBox(audio);
+  }
+
+  function tryAutoplayMusicBox(audio) {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+
+    if (!state.audioCtx) {
+      state.audioCtx = new AudioCtx();
+    }
+
+    const startIfRunning = () => {
+      if (state.audioCtx && state.audioCtx.state === "running") {
+        if (!state.audioPlaying && !state.userPausedMusic) {
+          startMusicBox();
+        }
+      } else {
+        // Browser blocked unmuted autoplay until first user gesture
+        armFirstInteractionAudio(audio);
+      }
+    };
+
+    if (state.audioCtx.state === "running") {
+      startIfRunning();
+    } else {
+      state.audioCtx.resume().then(startIfRunning).catch(() => {
+        armFirstInteractionAudio(audio);
+      });
+    }
   }
 
   function startMusic(audio) {
@@ -1211,6 +1719,9 @@
     setupCandle();
     setupLittleGift();
     setupStitchCompanion();
+    setupMagicAtmosphere();
+    setupBalloonSystem();
+    setupGlobalMicroInteractions();
     setupScratchEvents();
     setupMusic();
     setupCustomizer();
