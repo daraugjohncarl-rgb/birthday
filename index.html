@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday — A Private Keepsake</title>
+  <meta name="description" content="An editorial birthday gift keepsake template." />
+  <meta name="theme-color" content="#070d18" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@300;400&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="is-locked">
+  <!-- Subtle analog film grain & ambient ice-blue stardust canvas -->
+  <div class="film-grain" aria-hidden="true"></div>
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- ==================== 1. SEALED GIFT COVER ==================== -->
+  <section id="gift-cover" class="gift-cover" aria-label="Birthday gift cover">
+    <div class="cover-ambient" aria-hidden="true">
+      <span class="orb orb-1"></span>
+      <span class="orb orb-2"></span>
+      <span class="orb orb-3"></span>
+    </div>
+
+    <div class="cover-frame">
+      <div class="cover-envelope-flap" aria-hidden="true"></div>
+      <div class="cover-corners" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+      </div>
+
+      <h1 class="cover-title serif" id="cover-title">For You, On Your Birthday</h1>
+
+      <div class="cover-divider" aria-hidden="true">
+        <span></span><i>✦</i><span></span>
+      </div>
+
+      <div class="seal-wrap">
+        <button id="open-gift-btn" class="wax-seal-btn" type="button" aria-label="Open your birthday gift">
+          <span class="seal-ring" aria-hidden="true"></span>
+          <span class="seal-outer-edge" aria-hidden="true"></span>
+          <span class="seal-core">
+            <span class="seal-monogram serif" id="cover-monogram">C</span>
+          </span>
+        </button>
+        <button id="open-gift-text-btn" class="cover-cta mono" type="button">
+          <span id="cover-button-label">Open Your Gift</span>
+          <span aria-hidden="true" class="arrow">→</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TOP BAR ==================== -->
+  <header class="site-header" id="site-header">
+    <a href="#hero" class="brand mono" aria-label="Back to top"></a>
+    <nav class="site-nav mono" aria-label="Sections">
+      <a href="#hero">Home</a>
+      <a href="#wish">Wish</a>
+    </nav>
+    <button id="header-music-btn" class="music-pill mono" type="button" aria-pressed="false" aria-label="Toggle birthday music">
+      <span class="vinyl-dot" aria-hidden="true"></span>
+      <span id="music-status-label">Play</span>
+    </button>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main id="main-content" class="main-content">
+    <!-- 2. EDITORIAL HERO -->
+    <section id="hero" class="hero section">
+      <div class="hero-grid">
+        <div class="hero-copy reveal">
+          <p class="eyebrow mono">
+            <span id="hero-date-meta">23 DEC 2026</span>
+          </p>
+
+          <h1 class="hero-title serif">
+            <span class="hero-title-top" id="hero-headline-top">Happy Birthday,</span>
+            <em class="hero-name" id="hero-recipient-name">Crystal Dawn Bonales</em>
+          </h1>
+
+          <p class="hero-tagline" id="hero-tagline">
+            Here is to softer mornings, louder laughter, and every bright chapter waiting ahead of you.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#wish" class="btn-primary mono">Make a Wish ↓</a>
+          </div>
+
+          <div class="countdown-strip mono" id="countdown-strip" aria-live="polite">
+            <span class="countdown-label" id="countdown-label">CELEBRATING</span>
+            <div class="countdown-values" id="countdown-values">
+              <div><strong id="cd-days">00</strong><span>DAYS</span></div>
+              <div><strong id="cd-hours">00</strong><span>HRS</span></div>
+              <div><strong id="cd-mins">00</strong><span>MIN</span></div>
+              <div><strong id="cd-secs">00</strong><span>SEC</span></div>
+            </div>
+          </div>
+        </div>
+
+        <figure class="hero-portrait-wrap reveal">
+          <div class="portrait-mat" id="hero-portrait-mat">
+            <div class="portrait-sprockets mono" aria-hidden="true">
+              <span>KODAK PORTRA 400</span>
+              <span>35MM</span>
+            </div>
+            <div class="portrait-frame">
+              <img
+                id="hero-photo"
+                src="assets/photo.jpg"
+                alt="Birthday portrait"
+                loading="eager"
+              />
+            </div>
+            <figcaption class="portrait-caption mono">
+              <span id="hero-photo-caption">ARCHIVE 01 — WINTER LIGHT</span>
+              <span id="hero-photo-no">NO. 24</span>
+            </figcaption>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 4. FILM CONTACT SHEET GALLERY (hidden) -->
+    <section id="gallery" class="gallery-section section" hidden>
+      <div class="section-head reveal">
+        <p class="eyebrow mono" id="gallery-eyebrow">FILM CONTACT SHEET</p>
+        <h2 class="section-title serif" id="gallery-title">Moments & Frames</h2>
+      </div>
+
+      <div class="contact-sheet-shell reveal">
+        <div class="film-sprocket-strip" aria-hidden="true"></div>
+        <div class="contact-sheet" id="gallery-grid"></div>
+        <div class="film-sprocket-strip" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- 6. INTERACTIVE MAKE-A-WISH CANDLE -->
+    <section id="wish" class="wish-section section">
+      <div class="wish-card reveal" id="wish-card">
+        <p class="eyebrow mono" id="wish-eyebrow">MAKE A WISH</p>
+        <h2 class="wish-title serif" id="wish-title">Tap the flame to blow it out</h2>
+
+        <button id="candle-btn" class="candle-stage" type="button" aria-label="Blow out birthday candle">
+          <span class="candle-glow" aria-hidden="true"></span>
+          <span class="candle-smoke" aria-hidden="true">
+            <i></i><i></i><i></i>
+          </span>
+          <span class="candle-flame" aria-hidden="true">
+            <span class="flame-outer"></span>
+            <span class="flame-inner"></span>
+          </span>
+          <span class="candle-wick" aria-hidden="true"></span>
+          <span class="candle-wax" aria-hidden="true"></span>
+          <span class="candle-holder" aria-hidden="true"></span>
+        </button>
+
+        <p class="wish-instruction mono" id="wish-instruction">Close your eyes · Make one wish · Tap</p>
+
+        <div class="wish-message" id="wish-message" hidden>
+          <h3 class="serif" id="wish-revealed-title">Wish Sent to the Stars</h3>
+          <p id="wish-revealed-text"></p>
+          <div class="wish-story-wrap">
+            <p class="wish-inline-label mono">TAP CARD TO FLIP TO NEXT</p>
+            <div class="wish-card-deck" id="wish-story-card">
+              <div class="deck-back deck-back-2" aria-hidden="true">
+                <div class="deck-photo-box"><img id="story-img-back2" src="" alt="" /></div>
+              </div>
+              <div class="deck-back deck-back-1" aria-hidden="true">
+                <div class="deck-photo-box"><img id="story-img-back1" src="" alt="" /></div>
+              </div>
+              <button id="story-next" class="deck-front-card" type="button" aria-label="Next photo card">
+                <div class="deck-photo-box">
+                  <img id="story-img" src="" alt="Birthday moment" />
+                </div>
+                <div class="deck-meta-line mono">
+                  <span class="deck-counter" id="story-counter">01 / 09</span>
+                  <span class="deck-caption" id="story-caption">ARCHIVE 01 — WINTER LIGHT</span>
+                </div>
+              </button>
+            </div>
+          </div>
+          <button id="relight-btn" class="btn-ghost mono" type="button">Light candle again</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. ARCHIVAL IVORY LETTER (under the candle, revealed when tapped) -->
+    <section id="letter" class="letter-section section" hidden>
+      <div class="letter-paper reveal">
+        <div class="letter-header">
+          <p class="eyebrow mono" id="letter-eyebrow">A NOTE FOR YOU</p>
+          <span class="letter-date mono" id="letter-date">DECEMBER 23, 2026</span>
+        </div>
+
+        <div class="letter-rule" aria-hidden="true"></div>
+
+        <h2 class="letter-greeting serif" id="letter-greeting">My dearest Crystal,</h2>
+
+        <div class="letter-body" id="letter-body"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== LIGHTBOX MODAL ==================== -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Photo preview" hidden>
+    <button id="lightbox-close" class="lightbox-close mono" type="button" aria-label="Close preview">CLOSE ×</button>
+    <figure class="lightbox-figure">
+      <img id="lightbox-img" src="" alt="" />
+      <figcaption class="lightbox-caption mono">
+        <span id="lightbox-frame"></span>
+        <span id="lightbox-text"></span>
+      </figcaption>
+    </figure>
+  </div>
+
+  <!-- ==================== DISCREET TEMPLATE CUSTOMIZER ==================== -->
+  <button id="customizer-toggle" class="customizer-toggle mono" type="button" hidden>
+    Customize
+  </button>
+
+  <aside id="customizer-drawer" class="customizer-drawer" aria-label="Template customizer" hidden>
+    <div class="drawer-head">
+      <div>
+        <p class="eyebrow mono">TEMPLATE EDITOR</p>
+        <h2 class="serif">Personalize Gift</h2>
+      </div>
+      <button id="customizer-close" class="drawer-close mono" type="button" aria-label="Close editor">×</button>
+    </div>
+
+    <div class="drawer-body">
+      <p class="drawer-tip">
+        Changes preview instantly. Click <strong>Download config.js</strong> and replace the file in your folder to save permanently.
+      </p>
+
+      <label class="field">
+        <span class="mono">Recipient Name</span>
+        <input id="edit-recipient" type="text" />
+      </label>
+
+      <label class="field">
+        <span class="mono">Your Name (Sender)</span>
+        <input id="edit-sender" type="text" />
+      </label>
+
+      <div class="field-row">
+        <label class="field">
+          <span class="mono">Monogram</span>
+          <input id="edit-monogram" type="text" maxlength="3" />
+        </label>
+        <label class="field">
+          <span class="mono">Edition / Age</span>
+          <input id="edit-age" type="text" />
+        </label>
+      </div>
+
+      <label class="field">
+        <span class="mono">Birthday Date (YYYY-MM-DD)</span>
+        <input id="edit-date" type="date" />
+      </label>
+
+      <label class="field">
+        <span class="mono">Hero Tagline</span>
+        <textarea id="edit-tagline" rows="2"></textarea>
+      </label>
+
+      <label class="field">
+        <span class="mono">Letter Greeting</span>
+        <input id="edit-greeting" type="text" />
+      </label>
+
+      <label class="field">
+        <span class="mono">Letter Body (blank line = new paragraph)</span>
+        <textarea id="edit-letter" rows="6"></textarea>
+      </label>
+
+      <label class="field">
+        <span class="mono">Gift Voucher Title</span>
+        <input id="edit-voucher-name" type="text" />
+      </label>
+
+      <label class="field">
+        <span class="mono">Gift Voucher Details</span>
+        <textarea id="edit-voucher-detail" rows="3"></textarea>
+      </label>
+
+      <label class="field">
+        <span class="mono">Voucher Code</span>
+        <input id="edit-voucher-code" type="text" />
+      </label>
+
+      <label class="field-check">
+        <input id="edit-hide-customizer" type="checkbox" />
+        <span>Hide Customize button in exported <code>config.js</code></span>
+      </label>
+    </div>
+
+    <div class="drawer-footer">
+      <button id="save-config-btn" class="btn-primary mono" type="button">Save</button>
+      <button id="download-config-btn" class="btn-ghost mono" type="button">Download config.js</button>
+      <button id="copy-config-btn" class="btn-ghost mono" type="button">Copy Code</button>
+      <p id="export-status" class="export-status mono" aria-live="polite"></p>
+    </div>
+  </aside>
+
+  <audio id="bg-audio" preload="none" loop></audio>
+
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
